@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><span class="eyebrow">RÉPERTOIRE</span><h1>Gestion des clients</h1><p class="muted">Centralisez les coordonnées et informations de vos clients.</p></div></div>
+<section class="panel"><h2>Ajouter un client</h2><form method="post" class="form-grid">
+<div><label>Type</label><select name="client_type"><option>Personne physique</option><option>Personne morale</option></select></div><div><label>Nom / Raison sociale *</label><input name="name" required></div>
+<div><label>Téléphone</label><input name="phone"></div><div><label>E-mail</label><input name="email" type="email"></div><div class="wide"><label>Adresse</label><input name="address"></div><div class="wide"><label>Notes internes</label><textarea name="notes"></textarea></div><div class="wide"><button class="btn primary">Enregistrer le client</button></div></form></section>
+<section class="panel"><div class="panel-head"><h2>Répertoire clients</h2><span class="count">{{ items|length }} client(s)</span></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>Type</th><th>Téléphone</th><th>E-mail</th><th>Dossiers</th></tr></thead><tbody>
+{% for c in items %}<tr><td><b>{{ c.name }}</b><small>{{ c.address or '' }}</small></td><td>{{ c.client_type }}</td><td>{{ c.phone or '—' }}</td><td>{{ c.email or '—' }}</td><td>{{ c.cases|length }}</td></tr>{% else %}<tr><td colspan="5" class="empty">Aucun client pour le moment.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

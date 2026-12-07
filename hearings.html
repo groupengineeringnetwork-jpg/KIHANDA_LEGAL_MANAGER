@@ -1,0 +1,7 @@
+{% extends "base.html" %}{% block content %}
+<div class="page-head"><div><span class="eyebrow">AGENDA JURIDIQUE</span><h1>Audiences & rendez-vous</h1><p class="muted">Planifiez les échéances et audiences du cabinet.</p></div></div>
+<section class="panel"><h2>Programmer une audience</h2><form method="post" class="form-grid">
+<div><label>Objet *</label><input name="title" required></div><div><label>Date et heure *</label><input type="datetime-local" name="hearing_date" required></div>
+<div><label>Juridiction / Lieu</label><input name="court"></div><div><label>Dossier associé</label><select name="case_id"><option value="">— Aucun —</option>{% for c in cases %}<option value="{{ c.id }}">{{ c.reference }} · {{ c.title }}</option>{% endfor %}</select></div>
+<div class="wide"><label>Notes</label><textarea name="notes"></textarea></div><div class="wide"><button class="btn primary">Enregistrer l'échéance</button></div></form></section>
+<section class="panel"><h2>Calendrier des audiences</h2><div class="table-wrap"><table><thead><tr><th>Date / Heure</th><th>Objet</th><th>Juridiction</th><th>Dossier</th><th>Notes</th></tr></thead><tbody>{% for h in items %}<tr><td><b>{{ h.hearing_date.strftime('%d/%m/%Y %H:%M') }}</b></td><td>{{ h.title }}</td><td>{{ h.court or '—' }}</td><td>{{ h.case.reference if h.case else '—' }}</td><td>{{ h.notes or '—' }}</td></tr>{% else %}<tr><td colspan="5" class="empty">Aucune audience programmée.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}

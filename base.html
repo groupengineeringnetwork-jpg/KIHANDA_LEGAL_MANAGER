@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>{% block title %}KIHANDA & ASSOCIÉS – LEGAL MANAGER{% endblock %}</title>
+<link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}"></head>
+<body>
+{% if current_user %}
+<div class="app-shell">
+<aside class="sidebar">
+  <a class="brand" href="{{ url_for('dashboard') }}"><span class="brand-mark">K</span><span><b>KIHANDA</b><small>& ASSOCIÉS</small></span></a>
+  <div class="side-caption">ESPACE DE TRAVAIL</div>
+  {% if current_user.role == 'Client' %}
+  <a href="{{ url_for('client_portal') }}">◫ &nbsp; Mon espace client</a>
+  {% else %}
+  <a href="{{ url_for('dashboard') }}">▦ &nbsp; Tableau de bord</a>
+  {% if current_user.role in ['Administrateur','Avocat','Secrétariat'] %}
+  <a href="{{ url_for('clients') }}">♙ &nbsp; Clients</a><a href="{{ url_for('cases') }}">▤ &nbsp; Dossiers judiciaires</a>
+  <a href="{{ url_for('hearings') }}">◷ &nbsp; Audiences</a><a href="{{ url_for('documents') }}">▧ &nbsp; Archives numériques</a>
+  {% endif %}
+  {% if current_user.role in ['Administrateur','Comptabilité'] %}<a href="{{ url_for('finance') }}">＄ &nbsp; Comptabilité & caisse</a>{% endif %}
+  {% if current_user.role == 'Administrateur' %}<a href="{{ url_for('staff') }}">♧ &nbsp; Utilisateurs</a>{% endif %}
+  {% endif %}
+  <div class="side-bottom"><a href="{{ url_for('profile') }}">⚙ &nbsp; Mon profil</a><a href="{{ url_for('logout') }}">↪ &nbsp; Déconnexion</a></div>
+</aside>
+<main class="main"><header class="topbar"><div><span class="eyebrow">CABINET D'AVOCATS</span><b>KIHANDA & ASSOCIÉS</b></div><div class="user-chip"><span class="avatar">{{ current_user.name[:1]|upper }}</span><span>{{ current_user.name }}<small>{{ current_user.role }}</small></span></div></header>
+<div class="content">
+{% with messages = get_flashed_messages(with_categories=true) %}{% for category, message in messages %}<div class="flash {{ category }}">{{ message }}</div>{% endfor %}{% endwith %}
+{% block content %}{% endblock %}
+<footer>KIHANDA & ASSOCIÉS · N° 11, Lieutenant-colonel Lukusa, Gombe · +243 999 145 943</footer>
+</div></main></div>
+{% else %}{% block auth_content %}{% endblock %}{% endif %}
+</body></html>
