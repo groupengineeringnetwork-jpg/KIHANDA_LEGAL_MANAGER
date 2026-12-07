@@ -1,0 +1,27 @@
+services:
+  - type: web
+    name: kihanda-legal-manager
+    runtime: python
+    buildCommand: pip install -r requirements.txt
+    startCommand: gunicorn app:app
+    healthCheckPath: /health
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.12.8
+      - key: SECRET_KEY
+        generateValue: true
+      - key: DATABASE_URL
+        fromDatabase:
+          name: kihanda-legal-db
+          property: connectionString
+      - key: ADMIN_EMAIL
+        value: admin@kihanda.local
+      - key: ADMIN_PASSWORD
+        sync: false
+      - key: UPLOAD_FOLDER
+        value: /opt/render/project/src/uploads
+
+databases:
+  - name: kihanda-legal-db
+    databaseName: kihanda_legal
+    user: kihanda_user
