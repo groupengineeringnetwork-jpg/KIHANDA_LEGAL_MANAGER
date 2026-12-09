@@ -1,7 +1,129 @@
-{% extends "base.html" %}{% block content %}
-<div class="page-head"><div><span class="eyebrow">GESTION FINANCIÈRE</span><h1>Comptabilité & caisse</h1><p class="muted">Enregistrez les honoraires, recettes et dépenses du cabinet.</p></div></div>
-<section class="panel"><h2>Nouvelle opération</h2><form method="post" class="form-grid">
-<div><label>Type</label><select name="kind"><option>Recette</option><option>Dépense</option></select></div><div><label>Libellé *</label><input name="label" required></div><div><label>Montant *</label><input name="amount" type="number" step="0.01" min="0.01" required></div><div><label>Devise</label><select name="currency"><option>CDF</option><option>USD</option></select></div>
-<div><label>Date</label><input name="paid_at" type="date"></div><div><label>Client</label><select name="client_id"><option value="">— Aucun —</option>{% for c in clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div>
-<div><label>Dossier</label><select name="case_id"><option value="">— Aucun —</option>{% for c in cases %}<option value="{{ c.id }}">{{ c.reference }}</option>{% endfor %}</select></div><div><label>Notes</label><input name="notes"></div><div class="wide"><button class="btn primary">Enregistrer l'opération</button></div></form></section>
-<section class="panel"><h2>Journal de caisse</h2><div class="table-wrap"><table><thead><tr><th>Date</th><th>Type</th><th>Libellé</th><th>Client</th><th>Montant</th><th>Devise</th></tr></thead><tbody>{% for t in items %}<tr><td>{{ t.paid_at.strftime('%d/%m/%Y') }}</td><td><span class="status">{{ t.kind }}</span></td><td>{{ t.label }}</td><td>{{ t.client.name if t.client else '—' }}</td><td><b>{{ '{:,.2f}'.format(t.amount) }}</b></td><td>{{ t.currency }}</td></tr>{% else %}<tr><td colspan="6" class="empty">Aucune opération enregistrée.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">ADMINISTRATION FINANCIÈRE</span>
+    <h1>Comptabilité & caisse</h1>
+    <p class="muted">Suivi des honoraires, recettes et dépenses du cabinet.</p>
+  </div>
+  <span class="date-pill">＄ {{ items|length }} opération(s)</span>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">MOUVEMENTS FINANCIERS</span>
+      <h2>Enregistrer une nouvelle opération</h2>
+    </div>
+  </div>
+
+  <form method="post" class="form-grid">
+
+    <div>
+      <label>Nature de l'opération</label>
+      <select name="kind">
+        <option>Recette</option>
+        <option>Dépense</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Libellé de l'opération *</label>
+      <input name="label" placeholder="Ex. Honoraires de consultation" required>
+    </div>
+
+    <div>
+      <label>Montant *</label>
+      <input name="amount" type="number" step="0.01" min="0.01" placeholder="0.00" required>
+    </div>
+
+    <div>
+      <label>Devise</label>
+      <select name="currency">
+        <option>CDF</option>
+        <option>USD</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Date de l'opération</label>
+      <input name="paid_at" type="date">
+    </div>
+
+    <div>
+      <label>Client concerné</label>
+      <select name="client_id">
+        <option value="">— Aucun client —</option>
+        {% for c in clients %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label>Dossier judiciaire associé</label>
+      <select name="case_id">
+        <option value="">— Aucun dossier —</option>
+        {% for c in cases %}
+        <option value="{{ c.id }}">{{ c.reference }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label>Notes et observations</label>
+      <input name="notes" placeholder="Informations complémentaires">
+    </div>
+
+    <div class="wide">
+      <button class="btn primary" type="submit">+ Enregistrer l'opération</button>
+    </div>
+
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">SUIVI DE TRÉSORERIE</span>
+      <h2>Journal de caisse</h2>
+    </div>
+    <span class="count">{{ items|length }} opération(s) enregistrée(s)</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date</th>
+          <th>Nature</th>
+          <th>Libellé</th>
+          <th>Client</th>
+          <th>Montant</th>
+          <th>Devise</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for t in items %}
+        <tr>
+          <td>{{ t.paid_at.strftime('%d/%m/%Y') }}</td>
+          <td><span class="status">{{ t.kind }}</span></td>
+          <td>{{ t.label }}</td>
+          <td>{{ t.client.name if t.client else '—' }}</td>
+          <td><b>{{ '{:,.2f}'.format(t.amount) }}</b></td>
+          <td>{{ t.currency }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="empty">Aucune opération financière enregistrée.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
