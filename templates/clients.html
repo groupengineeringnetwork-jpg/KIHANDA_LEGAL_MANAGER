@@ -1,7 +1,107 @@
-{% extends "base.html" %}{% block content %}
-<div class="page-head"><div><span class="eyebrow">RÉPERTOIRE</span><h1>Gestion des clients</h1><p class="muted">Centralisez les coordonnées et informations de vos clients.</p></div></div>
-<section class="panel"><h2>Ajouter un client</h2><form method="post" class="form-grid">
-<div><label>Type</label><select name="client_type"><option>Personne physique</option><option>Personne morale</option></select></div><div><label>Nom / Raison sociale *</label><input name="name" required></div>
-<div><label>Téléphone</label><input name="phone"></div><div><label>E-mail</label><input name="email" type="email"></div><div class="wide"><label>Adresse</label><input name="address"></div><div class="wide"><label>Notes internes</label><textarea name="notes"></textarea></div><div class="wide"><button class="btn primary">Enregistrer le client</button></div></form></section>
-<section class="panel"><div class="panel-head"><h2>Répertoire clients</h2><span class="count">{{ items|length }} client(s)</span></div><div class="table-wrap"><table><thead><tr><th>Client</th><th>Type</th><th>Téléphone</th><th>E-mail</th><th>Dossiers</th></tr></thead><tbody>
-{% for c in items %}<tr><td><b>{{ c.name }}</b><small>{{ c.address or '' }}</small></td><td>{{ c.client_type }}</td><td>{{ c.phone or '—' }}</td><td>{{ c.email or '—' }}</td><td>{{ c.cases|length }}</td></tr>{% else %}<tr><td colspan="5" class="empty">Aucun client pour le moment.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">GESTION DE LA CLIENTÈLE</span>
+    <h1>Répertoire des clients</h1>
+    <p class="muted">Centralisez les coordonnées et les informations de vos clients.</p>
+  </div>
+  <span class="date-pill">♙ {{ items|length }} client(s)</span>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">NOUVEL ENREGISTREMENT</span>
+      <h2>Ajouter un client</h2>
+    </div>
+  </div>
+
+  <form method="post" class="form-grid">
+
+    <div>
+      <label>Type de client</label>
+      <select name="client_type">
+        <option>Personne physique</option>
+        <option>Personne morale</option>
+      </select>
+    </div>
+
+    <div>
+      <label>Nom / Raison sociale *</label>
+      <input name="name" placeholder="Nom complet ou entreprise" required>
+    </div>
+
+    <div>
+      <label>Téléphone</label>
+      <input name="phone" placeholder="+243 ...">
+    </div>
+
+    <div>
+      <label>Adresse e-mail</label>
+      <input name="email" type="email" placeholder="exemple@email.com">
+    </div>
+
+    <div class="wide">
+      <label>Adresse physique</label>
+      <input name="address" placeholder="Adresse du client">
+    </div>
+
+    <div class="wide">
+      <label>Notes internes</label>
+      <textarea name="notes" placeholder="Informations complémentaires sur le client..."></textarea>
+    </div>
+
+    <div class="wide">
+      <button class="btn primary" type="submit">+ Enregistrer le client</button>
+    </div>
+
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">BASE DE DONNÉES</span>
+      <h2>Répertoire clients</h2>
+    </div>
+    <span class="count">{{ items|length }} client(s) enregistré(s)</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Client</th>
+          <th>Type</th>
+          <th>Téléphone</th>
+          <th>E-mail</th>
+          <th>Dossiers associés</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for c in items %}
+        <tr>
+          <td>
+            <b>{{ c.name }}</b>
+            <small>{{ c.address or 'Adresse non renseignée' }}</small>
+          </td>
+          <td>{{ c.client_type }}</td>
+          <td>{{ c.phone or '—' }}</td>
+          <td>{{ c.email or '—' }}</td>
+          <td><span class="status">{{ c.cases|length }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="empty">Aucun client enregistré pour le moment.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
