@@ -1,3 +1,52 @@
-{% extends "base.html" %}{% block content %}
-<div class="page-head"><div><span class="eyebrow">SÉCURITÉ DU COMPTE</span><h1>Mon profil</h1><p class="muted">Modifiez votre mot de passe de connexion.</p></div></div>
-<section class="panel narrow"><h2>Changer mon mot de passe</h2><form method="post"><label>Nouveau mot de passe</label><input type="password" name="password" minlength="10" required><p class="muted">Utilisez au moins 10 caractères, avec un mélange de lettres, chiffres et symboles.</p><button class="btn primary">Mettre à jour</button></form></section>{% endblock %}
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">ESPACE PERSONNEL & SÉCURITÉ</span>
+    <h1>Mon profil</h1>
+    <p class="muted">Gérez la sécurité de votre compte et votre mot de passe.</p>
+  </div>
+</div>
+
+<section class="panel narrow">
+
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">PROTECTION DU COMPTE</span>
+      <h2>Modifier mon mot de passe</h2>
+    </div>
+    <span class="stat-icon">⚿</span>
+  </div>
+
+  <p class="muted">
+    Choisissez un nouveau mot de passe personnel pour sécuriser votre accès au logiciel.
+  </p>
+
+  <form method="post">
+
+    <label>Nouveau mot de passe</label>
+    <input
+      type="password"
+      name="password"
+      minlength="10"
+      placeholder="Saisissez votre nouveau mot de passe"
+      autocomplete="new-password"
+      required
+    >
+
+    <p class="muted">
+      Recommandation : utilisez au moins 10 caractères, avec des lettres majuscules,
+      minuscules, chiffres et symboles.
+    </p>
+
+    <button class="btn primary" type="submit">
+      Mettre à jour mon mot de passe
+    </button>
+
+  </form>
+
+</section>
+
+{% endblock %}
