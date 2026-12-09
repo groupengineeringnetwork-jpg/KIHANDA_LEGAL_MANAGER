@@ -1,5 +1,120 @@
-{% extends "base.html" %}{% block content %}
-<div class="page-head"><div><span class="eyebrow">ADMINISTRATION</span><h1>Utilisateurs & accès</h1><p class="muted">Gérez les comptes autorisés à utiliser le logiciel.</p></div></div>
-<section class="panel"><h2>Créer un utilisateur</h2><form method="post" class="form-grid">
-<div><label>Nom complet *</label><input name="name" required></div><div><label>E-mail *</label><input name="email" type="email" required></div><div><label>Rôle</label><select name="role">{% for r in roles %}<option>{{ r }}</option>{% endfor %}</select></div><div><label>Associer à une fiche client (pour le rôle Client)</label><select name="client_id"><option value="">— Aucun —</option>{% for c in clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div><div><label>Mot de passe temporaire *</label><input name="password" type="password" minlength="10" required></div><div class="wide"><button class="btn primary">Créer le compte</button></div></form></section>
-<section class="panel"><h2>Comptes existants</h2><div class="table-wrap"><table><thead><tr><th>Utilisateur</th><th>E-mail</th><th>Rôle</th><th>État</th><th>Action</th></tr></thead><tbody>{% for u in items %}<tr><td>{{ u.name }}</td><td>{{ u.email }}</td><td>{{ u.role }}</td><td>{{ 'Actif' if u.active else 'Désactivé' }}</td><td>{% if u.id != current_user.id %}<form method="post"><input type="hidden" name="action" value="toggle"><input type="hidden" name="user_id" value="{{ u.id }}"><button class="btn small secondary">{{ 'Désactiver' if u.active else 'Réactiver' }}</button></form>{% else %}Compte courant{% endif %}</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">ADMINISTRATION DU CABINET</span>
+    <h1>Utilisateurs & gestion des accès</h1>
+    <p class="muted">Gérez les comptes, les profils et les autorisations d'accès au logiciel.</p>
+  </div>
+  <span class="date-pill">♧ {{ items|length }} compte(s)</span>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">NOUVEAU PROFIL</span>
+      <h2>Créer un utilisateur</h2>
+    </div>
+  </div>
+
+  <form method="post" class="form-grid">
+
+    <div>
+      <label>Nom complet *</label>
+      <input name="name" placeholder="Nom et prénom" required>
+    </div>
+
+    <div>
+      <label>Adresse e-mail *</label>
+      <input name="email" type="email" placeholder="utilisateur@cabinet.com" required>
+    </div>
+
+    <div>
+      <label>Rôle et niveau d'accès</label>
+      <select name="role">
+        {% for r in roles %}
+        <option>{{ r }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label>Fiche client associée</label>
+      <select name="client_id">
+        <option value="">— Aucun client —</option>
+        {% for c in clients %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="wide">
+      <label>Mot de passe temporaire *</label>
+      <input name="password" type="password" minlength="10" placeholder="Minimum 10 caractères" required>
+      <small>Communiquez ce mot de passe de manière sécurisée à l'utilisateur, qui devra le modifier après connexion si cette fonction est prévue.</small>
+    </div>
+
+    <div class="wide">
+      <button class="btn primary" type="submit">+ Créer le compte utilisateur</button>
+    </div>
+
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">CONTRÔLE DES ACCÈS</span>
+      <h2>Comptes utilisateurs existants</h2>
+    </div>
+    <span class="count">{{ items|length }} compte(s)</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Utilisateur</th>
+          <th>Adresse e-mail</th>
+          <th>Profil / Rôle</th>
+          <th>État du compte</th>
+          <th>Gestion</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for u in items %}
+        <tr>
+          <td><b>{{ u.name }}</b></td>
+          <td>{{ u.email }}</td>
+          <td>{{ u.role }}</td>
+          <td>
+            {% if u.active %}
+            <span class="status">Actif</span>
+            {% else %}
+            <span class="status">Désactivé</span>
+            {% endif %}
+          </td>
+          <td>
+            {% if u.id != current_user.id %}
+            <form method="post">
+              <input type="hidden" name="action" value="toggle">
+              <input type="hidden" name="user_id" value="{{ u.id }}">
+              <button class="btn small secondary" type="submit">
+                {{ 'Désactiver' if u.active else 'Réactiver' }}
+              </button>
+            </form>
+            {% else %}
+            <span class="muted">Compte actuellement connecté</span>
+            {% endif %}
+          </td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
