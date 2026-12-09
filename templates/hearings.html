@@ -1,7 +1,101 @@
-{% extends "base.html" %}{% block content %}
-<div class="page-head"><div><span class="eyebrow">AGENDA JURIDIQUE</span><h1>Audiences & rendez-vous</h1><p class="muted">Planifiez les échéances et audiences du cabinet.</p></div></div>
-<section class="panel"><h2>Programmer une audience</h2><form method="post" class="form-grid">
-<div><label>Objet *</label><input name="title" required></div><div><label>Date et heure *</label><input type="datetime-local" name="hearing_date" required></div>
-<div><label>Juridiction / Lieu</label><input name="court"></div><div><label>Dossier associé</label><select name="case_id"><option value="">— Aucun —</option>{% for c in cases %}<option value="{{ c.id }}">{{ c.reference }} · {{ c.title }}</option>{% endfor %}</select></div>
-<div class="wide"><label>Notes</label><textarea name="notes"></textarea></div><div class="wide"><button class="btn primary">Enregistrer l'échéance</button></div></form></section>
-<section class="panel"><h2>Calendrier des audiences</h2><div class="table-wrap"><table><thead><tr><th>Date / Heure</th><th>Objet</th><th>Juridiction</th><th>Dossier</th><th>Notes</th></tr></thead><tbody>{% for h in items %}<tr><td><b>{{ h.hearing_date.strftime('%d/%m/%Y %H:%M') }}</b></td><td>{{ h.title }}</td><td>{{ h.court or '—' }}</td><td>{{ h.case.reference if h.case else '—' }}</td><td>{{ h.notes or '—' }}</td></tr>{% else %}<tr><td colspan="5" class="empty">Aucune audience programmée.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">ORGANISATION DU CABINET</span>
+    <h1>Audiences & rendez-vous</h1>
+    <p class="muted">Planifiez et suivez les échéances judiciaires du cabinet.</p>
+  </div>
+  <span class="date-pill">◷ {{ items|length }} échéance(s)</span>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">PLANIFICATION</span>
+      <h2>Programmer une audience</h2>
+    </div>
+  </div>
+
+  <form method="post" class="form-grid">
+
+    <div>
+      <label>Objet de l'audience *</label>
+      <input name="title" placeholder="Ex. Audience de plaidoirie" required>
+    </div>
+
+    <div>
+      <label>Date et heure *</label>
+      <input type="datetime-local" name="hearing_date" required>
+    </div>
+
+    <div>
+      <label>Juridiction / Lieu</label>
+      <input name="court" placeholder="Tribunal ou juridiction concernée">
+    </div>
+
+    <div>
+      <label>Dossier judiciaire associé</label>
+      <select name="case_id">
+        <option value="">— Aucun dossier associé —</option>
+        {% for c in cases %}
+        <option value="{{ c.id }}">{{ c.reference }} · {{ c.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="wide">
+      <label>Notes et observations</label>
+      <textarea name="notes" placeholder="Informations complémentaires, pièces à préparer, consignes..."></textarea>
+    </div>
+
+    <div class="wide">
+      <button class="btn primary" type="submit">+ Enregistrer l'échéance</button>
+    </div>
+
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">AGENDA JUDICIAIRE</span>
+      <h2>Calendrier des audiences</h2>
+    </div>
+    <span class="count">{{ items|length }} échéance(s)</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Date / Heure</th>
+          <th>Objet</th>
+          <th>Juridiction</th>
+          <th>Dossier associé</th>
+          <th>Notes</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for h in items %}
+        <tr>
+          <td><b>{{ h.hearing_date.strftime('%d/%m/%Y') }}</b><small>{{ h.hearing_date.strftime('%H:%M') }}</small></td>
+          <td>{{ h.title }}</td>
+          <td>{{ h.court or 'Non précisée' }}</td>
+          <td>{{ h.case.reference if h.case else '—' }}</td>
+          <td>{{ h.notes or '—' }}</td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="empty">Aucune audience programmée pour le moment.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
