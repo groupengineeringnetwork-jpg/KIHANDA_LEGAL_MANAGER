@@ -1,10 +1,137 @@
-{% extends "base.html" %}{% block content %}
-<div class="page-head"><div><span class="eyebrow">CONTENTIEUX & CONSEIL</span><h1>Dossiers judiciaires</h1><p class="muted">Ouverture et suivi des procédures du cabinet.</p></div></div>
-<section class="panel"><h2>Ouvrir un dossier</h2>{% if not clients %}<p class="notice">Ajoutez d'abord un client avant de créer un dossier.</p>{% else %}<form method="post" class="form-grid">
-<div><label>Référence unique *</label><input name="reference" placeholder="KHA-2026-001" required></div><div><label>Intitulé du dossier *</label><input name="title" required></div>
-<div><label>Client *</label><select name="client_id" required>{% for c in clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div><div><label>Partie adverse</label><input name="opposing_party"></div>
-<div><label>Juridiction</label><input name="court"></div><div><label>Nature du dossier</label><input name="case_type" placeholder="Civil, commercial, pénal..."></div>
-<div><label>Avocat responsable</label><input name="lawyer"></div><div><label>Date d'ouverture</label><input name="opening_date" type="date"></div>
-<div><label>Statut</label><select name="status"><option>En cours</option><option>En attente</option><option>Clôturé</option></select></div><div class="wide"><label>Résumé / Observations</label><textarea name="summary"></textarea></div><div class="wide"><button class="btn primary">Créer le dossier</button></div></form>{% endif %}</section>
-<section class="panel"><div class="panel-head"><h2>Registre des dossiers</h2><span class="count">{{ items|length }} dossier(s)</span></div><div class="table-wrap"><table><thead><tr><th>Référence</th><th>Intitulé</th><th>Client</th><th>Juridiction</th><th>Avocat</th><th>Statut</th></tr></thead><tbody>
-{% for c in items %}<tr><td><b>{{ c.reference }}</b></td><td>{{ c.title }}</td><td>{{ c.client.name }}</td><td>{{ c.court or '—' }}</td><td>{{ c.lawyer or '—' }}</td><td><span class="status">{{ c.status }}</span></td></tr>{% else %}<tr><td colspan="6" class="empty">Aucun dossier enregistré.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">CONTENTIEUX & CONSEIL JURIDIQUE</span>
+    <h1>Gestion des dossiers judiciaires</h1>
+    <p class="muted">Ouverture, organisation et suivi des procédures du cabinet.</p>
+  </div>
+  <span class="date-pill">⚖ {{ items|length }} dossier(s)</span>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">NOUVELLE PROCÉDURE</span>
+      <h2>Ouvrir un dossier judiciaire</h2>
+    </div>
+  </div>
+
+  {% if not clients %}
+    <p class="notice">Vous devez d'abord enregistrer un client avant de créer un dossier.</p>
+    <a href="{{ url_for('clients') }}" class="btn primary">+ Ajouter un client</a>
+  {% else %}
+
+  <form method="post" class="form-grid">
+
+    <div>
+      <label>Référence unique *</label>
+      <input name="reference" placeholder="KHA-2026-001" required>
+    </div>
+
+    <div>
+      <label>Intitulé du dossier *</label>
+      <input name="title" placeholder="Objet de la procédure" required>
+    </div>
+
+    <div>
+      <label>Client *</label>
+      <select name="client_id" required>
+        {% for c in clients %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label>Partie adverse</label>
+      <input name="opposing_party" placeholder="Nom de la partie adverse">
+    </div>
+
+    <div>
+      <label>Juridiction compétente</label>
+      <input name="court" placeholder="Tribunal, Cour d'appel...">
+    </div>
+
+    <div>
+      <label>Nature du dossier</label>
+      <input name="case_type" placeholder="Civil, commercial, pénal...">
+    </div>
+
+    <div>
+      <label>Avocat responsable</label>
+      <input name="lawyer" placeholder="Nom de l'avocat">
+    </div>
+
+    <div>
+      <label>Date d'ouverture</label>
+      <input name="opening_date" type="date">
+    </div>
+
+    <div>
+      <label>Statut de la procédure</label>
+      <select name="status">
+        <option>En cours</option>
+        <option>En attente</option>
+        <option>Clôturé</option>
+      </select>
+    </div>
+
+    <div class="wide">
+      <label>Résumé et observations</label>
+      <textarea name="summary" placeholder="Décrivez brièvement l'objet du dossier et les observations utiles..."></textarea>
+    </div>
+
+    <div class="wide">
+      <button class="btn primary" type="submit">+ Créer le dossier</button>
+    </div>
+
+  </form>
+  {% endif %}
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">SUIVI DES PROCÉDURES</span>
+      <h2>Registre des dossiers judiciaires</h2>
+    </div>
+    <span class="count">{{ items|length }} dossier(s) enregistré(s)</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Référence</th>
+          <th>Intitulé du dossier</th>
+          <th>Client</th>
+          <th>Juridiction</th>
+          <th>Avocat responsable</th>
+          <th>Statut</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for c in items %}
+        <tr>
+          <td><b>{{ c.reference }}</b></td>
+          <td>{{ c.title }}</td>
+          <td>{{ c.client.name }}</td>
+          <td>{{ c.court or 'Non précisée' }}</td>
+          <td>{{ c.lawyer or 'Non affecté' }}</td>
+          <td><span class="status">{{ c.status }}</span></td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="6" class="empty">Aucun dossier judiciaire enregistré.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
