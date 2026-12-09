@@ -1,6 +1,105 @@
-{% extends "base.html" %}{% block content %}
-<div class="page-head"><div><span class="eyebrow">GESTION DOCUMENTAIRE</span><h1>Archives numériques</h1><p class="muted">Classez les pièces et documents liés aux clients et dossiers.</p></div></div>
-<section class="panel"><h2>Déposer un document</h2><p class="muted">Formats acceptés : PDF, images, Word, Excel et TXT. Taille maximale : 16 Mo.</p><form method="post" enctype="multipart/form-data" class="form-grid">
-<div class="wide"><label>Fichier *</label><input type="file" name="file" required></div><div><label>Dossier associé</label><select name="case_id"><option value="">— Aucun —</option>{% for c in cases %}<option value="{{ c.id }}">{{ c.reference }} · {{ c.title }}</option>{% endfor %}</select></div>
-<div><label>Client associé</label><select name="client_id"><option value="">— Aucun —</option>{% for c in clients %}<option value="{{ c.id }}">{{ c.name }}</option>{% endfor %}</select></div><div class="wide"><button class="btn primary">Archiver le document</button></div></form></section>
-<section class="panel"><h2>Documents archivés</h2><div class="table-wrap"><table><thead><tr><th>Nom du fichier</th><th>Dossier</th><th>Client</th><th>Date</th><th>Action</th></tr></thead><tbody>{% for d in items %}<tr><td>{{ d.filename }}</td><td>{{ d.case.reference if d.case else '—' }}</td><td>{{ d.client.name if d.client else '—' }}</td><td>{{ d.uploaded_at.strftime('%d/%m/%Y') }}</td><td><a class="table-link" href="{{ url_for('download_document', doc_id=d.id) }}">Télécharger</a></td></tr>{% else %}<tr><td colspan="5" class="empty">Aucun document archivé.</td></tr>{% endfor %}</tbody></table></div></section>{% endblock %}
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="page-head">
+  <div>
+    <span class="eyebrow">GESTION DOCUMENTAIRE</span>
+    <h1>Archives numériques</h1>
+    <p class="muted">Centralisez, classez et consultez les pièces juridiques du cabinet.</p>
+  </div>
+  <span class="date-pill">▧ {{ items|length }} document(s)</span>
+</div>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">ESPACE DE DÉPÔT</span>
+      <h2>Archiver un nouveau document</h2>
+    </div>
+  </div>
+
+  <p class="muted">
+    Formats acceptés : PDF, images, Word, Excel et TXT.
+    Taille maximale : 16 Mo.
+  </p>
+
+  <form method="post" enctype="multipart/form-data" class="form-grid">
+
+    <div class="wide">
+      <label>Choisir le fichier *</label>
+      <input type="file" name="file" required>
+    </div>
+
+    <div>
+      <label>Dossier judiciaire associé</label>
+      <select name="case_id">
+        <option value="">— Aucun dossier associé —</option>
+        {% for c in cases %}
+        <option value="{{ c.id }}">{{ c.reference }} · {{ c.title }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div>
+      <label>Client associé</label>
+      <select name="client_id">
+        <option value="">— Aucun client associé —</option>
+        {% for c in clients %}
+        <option value="{{ c.id }}">{{ c.name }}</option>
+        {% endfor %}
+      </select>
+    </div>
+
+    <div class="wide">
+      <button class="btn primary" type="submit">+ Archiver le document</button>
+    </div>
+
+  </form>
+</section>
+
+<section class="panel">
+  <div class="panel-head">
+    <div>
+      <span class="eyebrow">BASE DOCUMENTAIRE</span>
+      <h2>Documents archivés</h2>
+    </div>
+    <span class="count">{{ items|length }} document(s)</span>
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Document</th>
+          <th>Dossier associé</th>
+          <th>Client</th>
+          <th>Date d'archivage</th>
+          <th>Action</th>
+        </tr>
+      </thead>
+
+      <tbody>
+        {% for d in items %}
+        <tr>
+          <td><b>▧ {{ d.filename }}</b></td>
+          <td>{{ d.case.reference if d.case else '—' }}</td>
+          <td>{{ d.client.name if d.client else '—' }}</td>
+          <td>{{ d.uploaded_at.strftime('%d/%m/%Y') }}</td>
+          <td>
+            <a class="table-link" href="{{ url_for('download_document', doc_id=d.id) }}">
+              Télécharger ↓
+            </a>
+          </td>
+        </tr>
+        {% else %}
+        <tr>
+          <td colspan="5" class="empty">Aucun document archivé pour le moment.</td>
+        </tr>
+        {% endfor %}
+      </tbody>
+    </table>
+  </div>
+</section>
+
+{% endblock %}
