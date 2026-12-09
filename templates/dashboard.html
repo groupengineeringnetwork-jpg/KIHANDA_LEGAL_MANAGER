@@ -1,13 +1,99 @@
-{% extends "base.html" %}{% block content %}
-<div class="page-head"><div><span class="eyebrow">VUE D'ENSEMBLE</span><h1>Tableau de bord</h1><p class="muted">Bienvenue dans votre espace de gestion juridique.</p></div><span class="date-pill">{{ today.strftime('%d/%m/%Y') }}</span></div>
-<div class="stats">
-<div class="stat"><span>Clients enregistrés</span><b>{{ clients }}</b><small>Base clients</small></div>
-<div class="stat"><span>Dossiers en cours</span><b>{{ cases }}</b><small>Procédures actives</small></div>
-<div class="stat"><span>Dossiers clôturés</span><b>{{ closed }}</b><small>Procédures terminées</small></div>
-<div class="stat"><span>Prochaines audiences</span><b>{{ hearings|length }}</b><small>Échéances à venir</small></div>
+
+{% extends "base.html" %}
+{% block content %}
+
+<div class="dashboard">
+
+  <div class="page-head">
+    <div>
+      <span class="eyebrow">ESPACE DE PILOTAGE DU CABINET</span>
+      <h1>Tableau de bord</h1>
+      <p class="muted">Bienvenue dans votre espace de gestion juridique.</p>
+    </div>
+    <div class="date-pill">📅 {{ today.strftime('%d/%m/%Y') }}</div>
+  </div>
+
+  <div class="stats">
+    <div class="stat">
+      <div class="stat-top"><span>Clients enregistrés</span><span class="stat-icon">♙</span></div>
+      <b>{{ clients }}</b>
+      <small>Base clients du cabinet</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-top"><span>Dossiers en cours</span><span class="stat-icon">▤</span></div>
+      <b>{{ cases }}</b>
+      <small>Procédures actives</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-top"><span>Dossiers clôturés</span><span class="stat-icon">✓</span></div>
+      <b>{{ closed }}</b>
+      <small>Procédures terminées</small>
+    </div>
+
+    <div class="stat">
+      <div class="stat-top"><span>Prochaines audiences</span><span class="stat-icon">◷</span></div>
+      <b>{{ hearings|length }}</b>
+      <small>Échéances à venir</small>
+    </div>
+  </div>
+
+  <div class="two-col">
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">AGENDA JURIDIQUE</span>
+          <h2>Audiences à venir</h2>
+        </div>
+        <a href="{{ url_for('hearings') }}">Voir tout →</a>
+      </div>
+
+      {% for h in hearings %}
+      <div class="list-row">
+        <div class="list-icon">◷</div>
+        <div class="grow">
+          <b>{{ h.title }}</b>
+          <small>{{ h.court or 'Juridiction non précisée' }}</small>
+        </div>
+        <span class="date-pill">{{ h.hearing_date.strftime('%d/%m/%Y %H:%M') }}</span>
+      </div>
+      {% else %}
+      <p class="empty">Aucune audience programmée.</p>
+      {% endfor %}
+    </section>
+
+    <section class="panel">
+      <div class="panel-head">
+        <div>
+          <span class="eyebrow">SUIVI DES PROCÉDURES</span>
+          <h2>Dossiers récents</h2>
+        </div>
+        <a href="{{ url_for('cases') }}">Voir tout →</a>
+      </div>
+
+      {% for c in recent_cases %}
+      <div class="list-row">
+        <div class="list-icon">▤</div>
+        <div class="grow">
+          <b>{{ c.reference }} · {{ c.title }}</b>
+          <small>{{ c.client.name }} · {{ c.lawyer or 'Avocat non affecté' }}</small>
+        </div>
+        <span class="status">{{ c.status }}</span>
+      </div>
+      {% else %}
+      <p class="empty">Aucun dossier enregistré.</p>
+      {% endfor %}
+    </section>
+
+  </div>
+
+  <div class="dashboard-footer">
+    <span>KIHANDA & ASSOCIÉS</span>
+    <span>Gestion juridique et administrative</span>
+  </div>
+
 </div>
-<div class="two-col"><section class="panel"><div class="panel-head"><h2>Audiences à venir</h2><a href="{{ url_for('hearings') }}">Voir tout</a></div>
-{% for h in hearings %}<div class="list-row"><div class="list-icon">◷</div><div class="grow"><b>{{ h.title }}</b><small>{{ h.court or 'Juridiction non précisée' }}</small></div><span class="date-pill">{{ h.hearing_date.strftime('%d/%m/%Y %H:%M') }}</span></div>{% else %}<p class="empty">Aucune audience programmée.</p>{% endfor %}</section>
-<section class="panel"><div class="panel-head"><h2>Dossiers récents</h2><a href="{{ url_for('cases') }}">Voir tout</a></div>
-{% for c in recent_cases %}<div class="list-row"><div class="list-icon">▤</div><div class="grow"><b>{{ c.reference }} · {{ c.title }}</b><small>{{ c.client.name }} · {{ c.lawyer or 'Avocat non affecté' }}</small></div><span class="status">{{ c.status }}</span></div>{% else %}<p class="empty">Aucun dossier enregistré.</p>{% endfor %}</section></div>
+
 {% endblock %}
